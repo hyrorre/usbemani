@@ -114,6 +114,7 @@ uint16_t tud_hid_get_report_cb(
   if (report_type == HID_REPORT_TYPE_INPUT) {
     return _impl_hid_handleInputReport(buffer);
   } else if (report_type == HID_REPORT_TYPE_FEATURE) {
+    if (report_id != ReportID_Command || reqlen < sizeof(USB_CommandResponse_t)) return 0;
     return _impl_hid_handleFeatureReport(buffer);
   }
 
@@ -134,7 +135,8 @@ void tud_hid_set_report_cb(
   if (report_type == HID_REPORT_TYPE_OUTPUT) {
     // Strip report ID before passing to the output handler.
     _impl_hid_setOutputReport(++buffer, --bufsize);
-  } else if (report_type == HID_REPORT_TYPE_FEATURE) {
+  } else if (report_type == HID_REPORT_TYPE_FEATURE && report_id == ReportID_Command) {
+    _command.ready = false;
     _impl_hid_setFeatureReport(buffer, bufsize);
   }
 }

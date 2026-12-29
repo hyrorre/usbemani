@@ -31,12 +31,15 @@ int main(void) {
 
   // Wait a brief moment for initialized components to stabilize before initializing anything else
   Arch_Stabilize();
-  // Initialize quirks
+
+#ifdef RAPID_TRIGGER_ENABLED
+  // Fill the filter with distinct ADC samples before testing boot combos.
+  absolute_time_t deadline = make_timeout_time_ms(10);
+  do { Analog_Task(); } while (!time_reached(deadline));
+#endif
   Quirks_Init();
 
-#if defined(ANALOG_CHANNELS_ACTIVE) && (ANALOG_CHANNELS_ACTIVE > 0)
-  // HACK: Run the analog task a few times in case it's used in button readings
-  //       otherwise the subsequent checks will never pass.
+#if !defined(RAPID_TRIGGER_ENABLED) && ANALOG_CHANNELS_ACTIVE > 0
   for (int i = 0; i < 1000; i++)
     Analog_Task();
 #endif

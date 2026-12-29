@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-5 設定 | USBemani</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<header><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path fill="currentColor" d="M0 31 9 1h8L8 31zm12 0L21 1h8l-9 30zm12 0L33 1h7l-9 30z"/></svg>USBemani</div>
+  <div class="connection"><span id="status">未接続</span><button id="connect" class="primary">USB 接続</button></div>
+</div></header>
+<main class="wrap">
+  <div class="line intro"><h1>mini-5 <small>キー設定</small></h1><button id="calibrate" disabled>センサー校正</button></div>
+  <p id="message" role="status">通常モードの mini-5 を接続してください。接続時に本体の設定を読み込みます。</p>
+  <div class="panels">
+    <section>
+      <div class="line"><h2>キーを選択</h2><span class="tag">11 KEYS</span></div>
+      <div class="deck">
+        <div class="turntable" aria-hidden="true"><span>mini-5</span></div>
+        <div id="keys"></div>
+      </div>
+      <div class="line"><h2>入力モニター</h2><span id="reading">—</span></div>
+      <div id="monitor" aria-hidden="true"></div>
+      <div class="legend"><span>押し込み量</span><span>入力 ON</span></div>
+    </section>
+    <section>
+      <div class="line"><h2 id="selected">KEY 1</h2><button id="reset" class="text">このキーを初期値に戻す</button></div>
+      <div class="line field"><label for="mapping">割り当て</label><select id="mapping"></select></div>
+      <div class="line field"><label for="rapid">ラピッドトリガー</label><input id="rapid" type="checkbox" role="switch"></div>
+      <div id="controls"></div>
+      <p id="hint"></p>
+      <button id="copy">判定設定を全キーにコピー</button>
+    </section>
+  </div>
+  <div class="actions">
+    <span id="changes">未接続</span>
+    <button id="read" disabled>再読込</button>
+    <button id="apply" disabled>一時適用</button>
+    <button id="save" class="primary" disabled>本体に保存</button>
+  </div>
+  <details>
+    <summary>使い方と判定のしくみ</summary>
+    <p>PC 版 Chrome / Edge で開き、USB 接続から mini-5 を選びます。未校正の場合は先にセンサー校正を行ってください。モニターには本体で判定中の状態を表示します。</p>
+    <p>離した位置が 0%、底が 100% です。AP は最初に入力が ON になる深さです。ラピッドトリガーでは最も深い位置から RP 分戻すと OFF、最も浅い位置から再入力距離だけ押すか底に達すると ON になります。上端 1% 未満に戻ると次は AP で判定します。固定モードの RP は OFF になる深さです。</p>
+    <p>割り当ては通常モードの USB ジョイスティックのボタン番号です。同じ番号を複数のキーに設定すると、どれか一つを押している間は ON です。起動操作は物理キーのままです。</p>
+    <p>一時適用は電源を切るまで有効です。本体に保存すると全キーと校正値が残ります。再読込は本体で現在動作中の設定を読みます。保存中はケーブルを抜かないでください。</p>
+  </details>
+</main>
+<dialog id="wizard" aria-labelledby="title">
+  <h2 id="title">センサー校正</h2>
+  <p id="step"></p>
+  <div id="progress"></div>
+  <div class="line"><button id="cancel">キャンセル</button><button id="next" class="primary">測定開始</button></div>
+</dialog>
+<script src="app.js"></script>
+</html>

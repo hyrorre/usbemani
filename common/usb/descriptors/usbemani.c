@@ -207,7 +207,11 @@ const USB_CONFIG USB_ATTRIBUTES USBemani_Configuration = {
 };
 
 WEAK void CALLBACK_OnUSBemaniInputRequest(USB_InputReport_USBemani_t *input) {
+#ifdef RAPID_TRIGGER_ENABLED
+  input->buttons = Trigger_Map(_settings.keys, BUTTONS_ACTIVE, Button_GetAll());
+#else
   input->buttons = Button_GetAll();
+#endif
 
   // Pull encoder input unless disabled
 #if defined(USB_ENCODER_AXES_ACTIVE) && (USB_ENCODER_AXES_ACTIVE > 0)

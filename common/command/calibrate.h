@@ -21,6 +21,7 @@ static inline bool CalibrateGetCommand_Exec(CommandReport_t* command) {
   _cmd_calibrate_get_request_t* request = (_cmd_calibrate_get_request_t*) command->request.data;
   _cmd_calibrate_get_response_t* response = (_cmd_calibrate_get_response_t*) command->response.data;
 
+  if (request->type > CalibrateType_Raw) return false;
   for (int i = 0; i < ANALOG_CHANNELS_ACTIVE; i++) {
     const bool inverted = (_settings.analog.invert >> i) & 1;
     if (request->type == CalibrateType_Up) {
@@ -28,7 +29,7 @@ static inline bool CalibrateGetCommand_Exec(CommandReport_t* command) {
     } else if (request->type == CalibrateType_Down) {
       response->value[i] = inverted ? _settings.analog.min[i] : _settings.analog.max[i];
     } else if (request->type == CalibrateType_Raw) {
-      response->value[i] = _magnetic[i].raw;
+      response->value[i] = (uint16_t)_magnetic[i].sample;
     }
   }
 
@@ -45,7 +46,8 @@ static inline bool CalibrateSetCommand_Exec(CommandReport_t* command) {
   const _cmd_calibrate_set_request_t* request = (_cmd_calibrate_set_request_t*) command->request.data;
 
   // Ensure the channel is valid.
-  if (request->channel >= ANALOG_CHANNELS_ACTIVE) {
+  if (request->channel >= ANALOG_CHANNELS_ACTIVE || request->up == request->down ||
+      request->up > 4095 || request->down > 4095) {
     return false;
   }
 

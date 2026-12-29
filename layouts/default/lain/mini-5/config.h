@@ -1,8 +1,7 @@
 #pragma once
 
 /*** Buttons ***/
-#define BUTTON_UP_THRESHOLD        (255 * 0.05) // Consider a button released at 5%
-#define BUTTON_DOWN_THRESHOLD      (255 * 0.10) // Consider a button pressed at 10%
+#define RAPID_TRIGGER_ENABLED
 
 /*** Encoders ***/
 #define ENCODER_CHANNELS_REVERSED

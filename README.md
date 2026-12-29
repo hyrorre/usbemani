@@ -18,6 +18,10 @@ Documentation on how to create new `boards`, `controllers`, and `layouts` is in 
   * `controllers/examples/iidx` contains two example IIDX controllers that match Konami's eAmusement Cloud controllers: one for a 'basic model' and another for a 'premium model'
   * `layouts/examples/iidx` contains two examples on how to wire these controllers up to a given development board.
 
+### mini-5 rev1
+
+[mini-5 設定ガイド（日本語）](web/mini-5/README.md) covers the RP2350 build, sensor calibration, per-key rapid trigger and WebHID joystick remapping. Build with `make default/lain/mini-5` and serve `web/mini-5/` on localhost.
+
 ### Building USBemani
 
 USBemani requires the setup and installation of a given architecture's toolchain. Documentation on how to do this is in progress. Until then, in general:
