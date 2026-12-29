@@ -10,9 +10,24 @@ volatile uint8_t _analogs_index = 0;
 // Set calibration values for a specific analog channel.
 void _impl_analog_setCalibration(int i, uint16_t up, uint16_t down) {
   if (i < 0 || i >= ANALOG_CHANNELS_ACTIVE) return;
+  _settings.dirty = true;
   _settings.analog.min[i] = up < down ? up : down;
   _settings.analog.max[i] = up > down ? up : down;
-  _settings.analog.invert |= (up > down) << i;
+  _settings.analog.invert &= ~(1u << i);
+  if (up > down) _settings.analog.invert |= 1u << i;
+  _analogs[i].average = (_analog_average_t){0};
+  _analogs[i].filtered = 0;
+}
+
+// Only the main core reads settings and updates the filter. The ADC interrupt
+// publishes a single aligned word, including a counter for identical samples.
+bool _impl_analog_takeSample(unsigned i) {
+  uint32_t sample = _magnetic[i].sample;
+  if (sample == _magnetic[i].consumed) return false;
+  _magnetic[i].consumed = sample;
+  _analogs[i].raw = Trigger_Scale((uint16_t)sample, _settings.analog.min[i],
+                                  _settings.analog.max[i], (_settings.analog.invert >> i) & 1);
+  return true;
 }
 
 // Sets up the IRQ handler on the second core and begin the first conversion
@@ -26,27 +41,12 @@ static inline void _impl_analog_processChannel(const uint8_t i) {
   // Read the raw value from the ADC FIFO.
   uint16_t raw = adc_fifo_get();
 
-  // Keep a copy of the latest raw value.
-  _magnetic[i].raw = raw;
-
-  // Clamp to pre-calibrated range.
-  const uint16_t min = _settings.analog.min[i];
-  const uint16_t max = _settings.analog.max[i];
-  const bool invert = (_settings.analog.invert >> i) & 1;
-
-  if (raw < min) raw = min;
-  if (raw > max) raw = max;
-
-  // Scale the raw value from 16-bit to 8-bit.
-  _analogs[i].raw = (raw - min) * 255 / (max - min) ^ -invert;
+  _magnetic[i].sample = ((_magnetic[i].sample + 0x10000u) & 0xffff0000u) | raw;
 
   // Switch the ADC to the next channel
   const uint8_t next_index = (i+1) % ANALOG_CHANNELS_ACTIVE;
   gpio_put_masked(ANALOG_MAGNETIC_PIN_MASK, next_index << 1 & ANALOG_MAGNETIC_PIN_MASK);
   _analogs_index = next_index;
-
-  // Flag the highest bit of the averaging index, to indicate a new ADC read is ready
-  _analogs[i].average.index |= 0x80;
 
   // Start the next conversion after a brief delay
   alarm_pool_add_alarm_in_us(

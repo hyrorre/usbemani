@@ -1,4 +1,7 @@
 #include "arch.h"
+#ifdef RAPID_TRIGGER_ENABLED
+#include "pico/flash.h"
+#endif
 
 alarm_pool_t *_impl_arch_secondCoreAlarmPool = NULL;
 
@@ -7,6 +10,10 @@ void _impl_arch_secondCoreProcess(void) {
   alarm_pool_t *pool = alarm_pool_create(2, 16);
   // Push the address to this alarm pool over the FIFO
   multicore_fifo_push_blocking((uint32_t)pool);
+
+#ifdef RAPID_TRIGGER_ENABLED
+  flash_safe_execute_core_init();
+#endif
 
   // Wait, reacting only to alarms
   for(;;) { tight_loop_contents(); }

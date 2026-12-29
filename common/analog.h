@@ -92,8 +92,12 @@ static inline void Analog_CalibrationUpdate(const uint8_t i) {
 // Update analog data
 static inline void Analog_Task(void) {
   for (int i = 0; i < ANALOG_CHANNELS_ACTIVE; i++) {
+#ifdef ANALOG_DRIVER_MAGNETIC
+    if (!_impl_analog_takeSample(i)) continue;
+#else
     // The MSB of the index indicates whether a new ADC reading is available
     if (!(_analogs[i].average.index & 0x80)) continue;
+#endif
 
     register uint8_t raw = Analog_GetRaw(i);
     register uint8_t index = _analogs[i].average.index & ((1 << ANALOG_AVERAGE_STRENGTH)-1);
@@ -108,6 +112,10 @@ static inline void Analog_Task(void) {
     _analogs[i].average.index &= ~0x80;
     // If anything falls out of the calibration range, don't make any updates
     _analogs[i].filtered = _analogs[i].average.sum >> ANALOG_AVERAGE_STRENGTH;
+
+#ifdef RAPID_TRIGGER_ENABLED
+    _impl_button_sample(i, _analogs[i].filtered);
+#endif
 
     //// Thresholds
     register uint8_t calibrated = Analog_GetCalibrated(i);

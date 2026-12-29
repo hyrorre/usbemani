@@ -18,7 +18,10 @@ static inline bool ResetCommand_Exec(CommandReport_t* command) {
 
   if (request->mode == ResetMode_Runtime) {
     if (request->write) {
-      Flash_Write();
+      if (!Flash_Write()) return false;
+#ifdef RAPID_TRIGGER_ENABLED
+      watchdog_reboot(0, 0, 0);
+#endif
     } else {
       watchdog_reboot(0, 0, 0);
     }

@@ -1,3 +1,27 @@
+#ifdef RAPID_TRIGGER_ENABLED
+_Static_assert(BUTTONS_ACTIVE == ANALOG_CHANNELS_ACTIVE, "One sensor per key");
+static TriggerState triggers[BUTTONS_ACTIVE];
+
+void _impl_button_reset(void) {
+  memset(triggers, 0, sizeof(triggers));
+  _buttons.mask = 0;
+  for (unsigned i = 0; i < BUTTONS_ACTIVE; ++i)
+    _buttons.debounce[i] = 0xff;
+}
+
+void _impl_button_init(void) {
+  _impl_button_reset();
+}
+
+// Called on the main core for each fresh filtered sample, without a debounce timer.
+void _impl_button_sample(unsigned i, uint8_t depth) {
+  bool pressed = Trigger_Update(&triggers[i], _settings.keys[i], depth);
+  // Boot shortcuts use a stable physical threshold, independent of the user's AP.
+  _buttons.debounce[i] = depth >= 128 ? 0 : 0xff; // Button_GetRaw is active low
+  if (pressed) _buttons.mask |= 1u << i;
+  else _buttons.mask &= ~(1u << i);
+}
+#else
 repeating_timer_t _button_timer;
 
 static bool down[BUTTONS_ACTIVE] = { false };
@@ -44,3 +68,4 @@ void _impl_button_init(void) {
   );
 #endif
 }
+#endif
